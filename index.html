@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResearchHub — Student Innovation Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══ PARTICLE CANVAS (global bg) ═══ -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ═══ THEME TOGGLE (global) ═══ -->
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+  <span class="theme-icon-sun">☀️</span>
+  <span class="theme-icon-moon">🌙</span>
+</button>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-hex">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="30,2 56,16 56,44 30,58 4,44 4,16" stroke="url(#hg)" stroke-width="2" fill="url(#hgf)"/>
+          <text x="30" y="37" text-anchor="middle" font-size="22" fill="white" font-family="Syne" font-weight="800">R</text>
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
+            <linearGradient id="hgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade8015"/><stop offset="100%" stop-color="#818cf815"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="brand-name">ResearchHub</h1>
+      <p class="brand-tagline">Where student innovations come alive</p>
+    </div>
+
+    <!-- Portal Select -->
+    <div id="portal-select" class="auth-card stagger-in">
+      <p class="auth-card-label">Select your portal to continue</p>
+      <div class="portal-options">
+        <button class="portal-btn" onclick="showPortalAuth('user')">
+          <div class="portal-btn-icon student-icon">
+            <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="13" r="7" stroke="currentColor" stroke-width="2"/><path d="M6 34c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="portal-btn-text">
+            <span class="portal-label">Student Portal</span>
+            <span class="portal-sub">Explore & publish research</span>
+          </div>
+          <span class="portal-arrow">→</span>
+        </button>
+        <button class="portal-btn admin-portal-btn" onclick="showPortalAuth('admin')">
+          <div class="portal-btn-icon admin-icon">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M20 4l14 6v10c0 8-6 14-14 16C12 34 6 28 6 20V10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 20l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="portal-btn-text">
+            <span class="portal-label">Admin Portal</span>
+            <span class="portal-sub">Manage & review projects</span>
+          </div>
+          <span class="portal-arrow">→</span>
+        </button>
+      </div>
+      <p class="auth-hint">Demo: alice@uni.edu / alice123 &nbsp;|&nbsp; admin@researchhub.edu / admin123</p>
+    </div>
+
+    <!-- Auth Form -->
+    <div id="auth-form-wrap" class="auth-card hidden stagger-in">
+      <button class="back-btn" onclick="showPortalSelect()">
+        <svg viewBox="0 0 20 20" fill="none" width="16" height="16"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Back
+      </button>
+      <div class="auth-form-portal-label" id="auth-portal-label"></div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="login-tab" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="register-tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" autocomplete="off">
+        <div class="form-group">
+          <label>Email address</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M2 5h16v10a1 1 0 01-1 1H3a1 1 0 01-1-1V5z" stroke="currentColor" stroke-width="1.5"/><path d="M2 5l8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="email" id="login-email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><rect x="4" y="9" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary btn-full btn-glow">
+          <span>Sign In</span>
+          <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+
+      <form id="register-form" class="hidden" onsubmit="handleRegister(event)" autocomplete="off">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 18c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input type="text" id="reg-name" placeholder="Jane Doe" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <select id="reg-year">
+              <option>1st Year</option><option>2nd Year</option>
+              <option>3rd Year</option><option>4th Year</option><option>PhD</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M2 5h16v10a1 1 0 01-1 1H3a1 1 0 01-1-1V5z" stroke="currentColor" stroke-width="1.5"/><path d="M2 5l8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="email" id="reg-email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M3 18V8l7-5 7 5v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="12" width="6" height="6" stroke="currentColor" stroke-width="1.5"/></svg>
+            <input type="text" id="reg-dept" placeholder="Computer Science" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 20 20" fill="none" width="15" height="15"><rect x="4" y="9" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="password" id="reg-password" placeholder="••••••••" required />
+          </div>
+        </div>
+        <div id="reg-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary btn-full btn-glow">
+          <span>Create Account</span>
+          <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     USER PORTAL
+══════════════════════════════════════ -->
+<div id="user-screen" class="screen">
+  <nav class="sidebar" id="user-nav">
+    <div class="sidebar-brand">
+      <div class="sidebar-hex">⬡</div>
+      <span class="sidebar-title">ResearchHub</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" onclick="showUserPage('home',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2"/><path d="M9 22V12h6v10" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Home</span>
+      </a></li>
+      <li><a href="#" class="nav-link" onclick="showUserPage('explore',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Explore</span>
+      </a></li>
+      <li><a href="#" class="nav-link" onclick="showUserPage('profile',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>My Profile</span>
+      </a></li>
+      <li><a href="#" class="nav-link" onclick="showUserPage('contact',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Contact</span>
+      </a></li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar-sm" id="user-avatar-sm">J</div>
+        <div class="user-info-sm" id="user-info-sm"></div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" width="18"><path d="M17 16l4-4m0 0l-4-4m4 4H7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 12V7a2 2 0 012-2h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content" id="user-main">
+
+    <!-- HOME -->
+    <div id="user-home" class="page active">
+      <div class="page-hero">
+        <div class="hero-content">
+          <div class="hero-badge">🎓 Student Research Platform</div>
+          <h1 id="hero-greeting">Welcome back! 👋</h1>
+          <p class="hero-sub">Discover groundbreaking innovations from brilliant student minds around the globe.</p>
+          <div class="hero-actions">
+            <button class="btn-primary btn-hero" onclick="showUserPage('explore', document.querySelectorAll('#user-nav .nav-link')[1])">
+              Explore Projects
+              <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button class="btn-ghost btn-hero" onclick="openAddProjectModal()">+ Submit Research</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-num" id="stat-projects">0</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-num" id="stat-students">0</div>
+            <div class="stat-label">Students</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏛️</div>
+            <div class="stat-num" id="stat-depts">0</div>
+            <div class="stat-label">Departments</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Featured Projects</h2>
+          <span class="section-pill">Approved & Published</span>
+        </div>
+        <a href="#" class="see-all" onclick="showUserPage('explore', document.querySelectorAll('#user-nav .nav-link')[1]); return false;">See all →</a>
+      </div>
+      <div class="projects-grid" id="home-featured"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div id="user-explore" class="page">
+      <div class="explore-header">
+        <div>
+          <h1>Explore Projects</h1>
+          <p class="page-sub">Discover research across all disciplines</p>
+        </div>
+        <div class="search-bar">
+          <svg viewBox="0 0 20 20" fill="none" width="16" class="search-svg"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/><path d="M15 15l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="explore-search" placeholder="Search by title, topic, tech..." oninput="filterExplore()" />
+          <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Clear">✕</button>
+        </div>
+      </div>
+      <div class="filter-tags" id="filter-tags"></div>
+      <div class="explore-meta" id="explore-meta"></div>
+      <div class="projects-grid" id="explore-grid"></div>
+      <div class="empty-state hidden" id="explore-empty">
+        <div class="empty-emoji">🔭</div>
+        <h3>No projects found</h3>
+        <p>Try different keywords or clear filters</p>
+        <button class="btn-ghost" onclick="clearSearch()">Clear search</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="user-profile" class="page">
+      <div class="profile-hero">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="profile-avatar">J</div>
+          <div class="profile-avatar-ring"></div>
+        </div>
+        <div class="profile-info">
+          <h1 id="profile-name">Jane Doe</h1>
+          <div class="profile-meta-row">
+            <span class="profile-badge" id="profile-dept-badge">CS</span>
+            <span id="profile-dept">Computer Science • 3rd Year</span>
+          </div>
+          <p class="profile-email" id="profile-email">jane@university.edu</p>
+        </div>
+        <button class="btn-primary btn-add-project" onclick="openAddProjectModal()">
+          <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add Project
+        </button>
+      </div>
+
+      <div class="profile-tabs">
+        <button class="ptab active" onclick="switchProfileTab('myprojects',this)">
+          Published <span class="ptab-count" id="ptab-count-published">0</span>
+        </button>
+        <button class="ptab" onclick="switchProfileTab('pending',this)">
+          Under Review <span class="ptab-count" id="ptab-count-pending">0</span>
+        </button>
+      </div>
+
+      <div id="tab-myprojects" class="tab-content active">
+        <div class="projects-grid" id="my-projects-grid"></div>
+        <div class="empty-state hidden" id="myprojects-empty">
+          <div class="empty-emoji">🚀</div>
+          <h3>No published projects yet</h3>
+          <p>Submit your first research project and get it reviewed!</p>
+          <button class="btn-primary" onclick="openAddProjectModal()" style="width:auto;padding:10px 24px;margin-top:12px">+ Add First Project</button>
+        </div>
+      </div>
+      <div id="tab-pending" class="tab-content">
+        <div class="projects-grid" id="pending-grid"></div>
+        <div class="empty-state hidden" id="pending-empty">
+          <div class="empty-emoji">✅</div>
+          <h3>No pending submissions</h3>
+          <p>All your projects have been reviewed</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="user-contact" class="page">
+      <div class="contact-page-header">
+        <h1>Contact Us</h1>
+        <p class="page-sub">Have questions, feedback, or need help? We're here for you.</p>
+      </div>
+      <div class="contact-wrap">
+        <div class="contact-info-panel">
+          <h2>Get in Touch</h2>
+          <p>Our team typically responds within 24 hours on business days.</p>
+          <div class="contact-items">
+            <div class="contact-item">
+              <div class="contact-icon">📧</div>
+              <div><strong>Email</strong><br>admin@researchhub.edu</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div><strong>Location</strong><br>Innovation Center, Block A</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">🕐</div>
+              <div><strong>Hours</strong><br>Mon–Fri, 9am – 5pm</div>
+            </div>
+          </div>
+          <div class="contact-decor">
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.15">
+              <circle cx="100" cy="100" r="80" stroke="url(#cg)" stroke-width="1.5"/>
+              <circle cx="100" cy="100" r="55" stroke="url(#cg)" stroke-width="1" stroke-dasharray="4 6"/>
+              <circle cx="100" cy="100" r="30" stroke="url(#cg)" stroke-width="1"/>
+              <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+            </svg>
+          </div>
+        </div>
+        <form class="contact-form-panel" onsubmit="submitQuery(event)">
+          <div class="form-group">
+            <label>Subject</label>
+            <div class="input-wrap">
+              <input type="text" id="query-subject" placeholder="What's this about?" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="query-message" placeholder="Describe your question or issue in detail..." rows="6" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Send Message →</button>
+          <div id="query-success" class="form-success hidden">✓ Message sent successfully! We'll get back to you soon.</div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN PORTAL
+══════════════════════════════════════ -->
+<div id="admin-screen" class="screen">
+  <nav class="sidebar admin-sidebar" id="admin-nav">
+    <div class="sidebar-brand">
+      <div class="sidebar-hex admin-hex">🛡</div>
+      <span class="sidebar-title">Admin Panel</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" onclick="showAdminPage('projects',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+        <span>All Projects</span>
+      </a></li>
+      <li><a href="#" class="nav-link" onclick="showAdminPage('review',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Review Queue</span>
+        <span class="badge" id="review-badge" style="display:none">0</span>
+      </a></li>
+      <li><a href="#" class="nav-link" onclick="showAdminPage('queries',this)">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>Queries</span>
+        <span class="badge" id="queries-badge" style="display:none">0</span>
+      </a></li>
+    </ul>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar-sm admin-av">A</div>
+        <div class="user-info-sm">Administrator</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" width="18"><path d="M17 16l4-4m0 0l-4-4m4 4H7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 12V7a2 2 0 012-2h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content" id="admin-main">
+
+    <!-- ADMIN: ALL PROJECTS -->
+    <div id="admin-projects" class="page active">
+      <div class="page-header-admin">
+        <div>
+          <h1>All Projects</h1>
+          <p class="page-sub" id="admin-project-count">Loading...</p>
+        </div>
+        <div class="search-bar">
+          <svg viewBox="0 0 20 20" fill="none" width="16" class="search-svg"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/><path d="M15 15l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search projects..." oninput="filterAdminProjects(this.value)" />
+        </div>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-projects-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN: REVIEW QUEUE -->
+    <div id="admin-review" class="page">
+      <div class="page-header-admin">
+        <div>
+          <h1>Review Queue</h1>
+          <p class="page-sub">Projects awaiting your approval</p>
+        </div>
+      </div>
+      <div class="review-list" id="review-list"></div>
+      <div class="empty-state hidden" id="review-empty">
+        <div class="empty-emoji">✅</div>
+        <h3>All caught up!</h3>
+        <p>No projects are currently awaiting review</p>
+      </div>
+    </div>
+
+    <!-- ADMIN: QUERIES -->
+    <div id="admin-queries" class="page">
+      <div class="page-header-admin">
+        <div>
+          <h1>Student Queries</h1>
+          <p class="page-sub">Questions and messages from students</p>
+        </div>
+      </div>
+      <div class="queries-list" id="queries-list"></div>
+      <div class="empty-state hidden" id="queries-empty">
+        <div class="empty-emoji">💬</div>
+        <h3>Inbox is empty</h3>
+        <p>Student queries will appear here</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Add Project -->
+<div id="add-project-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h2>Add New Project</h2>
+        <p>Your submission will be reviewed before publishing</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('add-project-modal')">
+        <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form onsubmit="submitProject(event)" class="modal-form">
+      <div class="form-group">
+        <label>Project Title <span class="required">*</span></label>
+        <input type="text" id="proj-title" placeholder="e.g. AI-Based Cancer Detection" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category <span class="required">*</span></label>
+          <input type="text" id="proj-category" placeholder="AI, Biotech, Climate..." required />
+        </div>
+        <div class="form-group">
+          <label>Cover Theme</label>
+          <select id="proj-theme">
+            <option value="0">🟢 Green Tech</option>
+            <option value="1">🔵 Deep Blue</option>
+            <option value="2">🟣 Violet Lab</option>
+            <option value="3">🟠 Amber Spark</option>
+            <option value="4">🩷 Pink Science</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Abstract <span class="required">*</span></label>
+        <textarea id="proj-abstract" rows="3" placeholder="A brief 2-3 sentence summary of your research..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Full Description <span class="required">*</span></label>
+        <textarea id="proj-desc" rows="5" placeholder="Methodology, findings, impact, and future scope..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Technologies Used</label>
+        <input type="text" id="proj-tech" placeholder="Python, TensorFlow, Arduino, MATLAB..." />
+      </div>
+      <div class="form-group">
+        <label>GitHub / Demo Link</label>
+        <input type="url" id="proj-link" placeholder="https://github.com/username/project" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('add-project-modal')">Cancel</button>
+        <button type="submit" class="btn-primary" style="width:auto;padding:11px 28px">Submit for Review →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Project Detail -->
+<div id="project-detail-modal" class="modal-overlay hidden">
+  <div class="modal modal-large">
+    <div class="modal-cover" id="detail-cover"></div>
+    <div class="modal-header modal-header-overlap">
+      <h2 id="detail-title">Project Title</h2>
+      <button class="modal-close" onclick="closeModal('project-detail-modal')">
+        <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="project-detail-body">
+      <div class="detail-meta-row" id="detail-meta"></div>
+      <div class="detail-grid">
+        <div>
+          <div class="detail-section">
+            <h3 class="detail-label">Abstract</h3>
+            <p id="detail-abstract"></p>
+          </div>
+          <div class="detail-section">
+            <h3 class="detail-label">Full Description</h3>
+            <p id="detail-desc"></p>
+          </div>
+        </div>
+        <div>
+          <div class="detail-section" id="detail-tech-wrap">
+            <h3 class="detail-label">Technologies</h3>
+            <div class="tech-tags" id="detail-tech"></div>
+          </div>
+          <div class="detail-section">
+            <h3 class="detail-label">Researcher</h3>
+            <div class="researcher-card" id="detail-researcher"></div>
+          </div>
+          <div id="detail-link-wrap" class="detail-section">
+            <a id="detail-link" href="#" target="_blank" class="btn-outline-full">🔗 View Project / Demo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Project Detail -->
+<div id="admin-detail-modal" class="modal-overlay hidden">
+  <div class="modal modal-large">
+    <div class="modal-cover" id="admin-detail-cover"></div>
+    <div class="modal-header modal-header-overlap">
+      <h2 id="admin-detail-title">Project</h2>
+      <button class="modal-close" onclick="closeModal('admin-detail-modal')">
+        <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="project-detail-body">
+      <div class="student-info-box" id="admin-student-info"></div>
+      <div class="detail-meta-row" id="admin-detail-meta"></div>
+      <div class="detail-section">
+        <h3 class="detail-label">Abstract</h3>
+        <p id="admin-detail-abstract"></p>
+      </div>
+      <div class="detail-section">
+        <h3 class="detail-label">Full Description</h3>
+        <p id="admin-detail-desc"></p>
+      </div>
+      <div class="modal-actions" style="padding-top:8px">
+        <button class="btn-danger" id="admin-delete-btn">🗑 Delete Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div id="reply-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <h2>Reply to Query</h2>
+        <p>Your reply will be visible to the student</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('reply-modal')">
+        <svg viewBox="0 0 20 20" fill="none" width="16"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-form">
+      <div id="query-detail-view"></div>
+      <form onsubmit="sendReply(event)">
+        <div class="form-group">
+          <label>Your Response</label>
+          <textarea id="reply-text" rows="5" placeholder="Type your helpful response here..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('reply-modal')">Cancel</button>
+          <button type="submit" class="btn-primary" style="width:auto;padding:11px 28px">Send Reply →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden">
+  <span id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
